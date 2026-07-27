@@ -1,24 +1,43 @@
-import api from "../../services/api";
-
-
+import api from '../../services/api';
+import { Background, Container, Info, Poster } from './styles';
+import { useState, useEffect } from 'react';
 
 const Home = () => {
+  const [movie, setMovie] = useState('');
 
-  async function getMovies() {
-    const data = await api.get('/movie/popular')
+  useEffect(() => {
+    async function getMovies() {
+      const {
+        data: { results },
+      } = await api.get('/movie/popular');
 
-    console.log(data)
-  }
+      setMovie(results[2]);
+    }
 
-  getMovies()
+    getMovies();
+  }, []);
 
   return (
-    <div>
-      
-      <h1>Home</h1>
-      <p>Essa é a Home</p>
-    </div>
+    <>
+      {movie && (
+        <Background
+          $img={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+        >
+          <Container>
+            <Info>
+              <h1>{movie.title}</h1>
+              <p>{movie.overview}</p>
+            </Info>
+            <Poster>
+              <img alt="capa-do-filme" src={`https://image.tmdb.org/t/p/original${movie.poster_path}`} />
+            </Poster>
+          </Container>
+        </Background>
+      )}
+    </>
   );
 };
 
 export default Home;
+
+//https://image.tmdb.org/t/p/original/RMXG8myu1aGlNUsRjtxzmpdMK0.jpg
